@@ -46,14 +46,14 @@ const Studentmenu = () => {
         </div>
 
         <nav className="sidebar-nav">
-          <li><a href="#dashboard" className="active"><FaHome /> Dashboard</a></li>
-          <li><a href="#directory"><FaUsers /> Alumni Directory</a></li>
-          <li><a href="#networking"><FaNetworkWired /> Networking Hub</a></li>
-          <li><a href="#jobs"><FaBriefcase /> Job Portal</a></li>
-          <li><a href="#reunions"><FaCalendar /> Reunions</a></li>
-          <li><a href="#feedback"><FaComments /> Feedback</a></li>
-          <li><a href="#support"><FaHeadset /> Support</a></li>
-          <li><a href="#settings"><FaCog /> Settings</a></li>
+          <li><a className="active" onClick={() => window.scrollTo(0, 0)}><FaHome /> Dashboard</a></li>
+          <li><a onClick={() => navigate('/studentdirectory')}><FaUsers /> Alumni Directory</a></li>
+          <li><a onClick={() => navigate('/snetworkinghub')}><FaNetworkWired /> Networking Hub</a></li>
+          <li><a onClick={() => navigate('/sportaljob')}><FaBriefcase /> Job Portal</a></li>
+          <li><a onClick={() => navigate('/sreunion')}><FaCalendar /> Reunions</a></li>
+          <li><a onClick={() => navigate('/sfeedback')}><FaComments /> Feedback</a></li>
+          <li><a onClick={() => navigate('/supportpage')}><FaHeadset /> Support</a></li>
+          <li><a onClick={() => navigate('/settings')}><FaCog /> Settings</a></li>
         </nav>
 
         <div className="sidebar-footer">
