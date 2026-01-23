@@ -374,6 +374,42 @@ const AlDashboard = () => {
                   <p style={{ color: '#999', textAlign: 'center', padding: '2rem' }}>No jobs posted yet</p>
                 )}
               </div>
+
+              {/* Job Details Modal */}
+              {selectedJob && (
+                <div style={{ position: 'fixed', top: '0', left: '0', right: '0', bottom: '0', background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: '1000' }} onClick={() => setSelectedJob(null)}>
+                  <div style={{ background: 'white', borderRadius: '12px', padding: '2rem', maxWidth: '500px', width: '90%', maxHeight: '80vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+                    <h2 style={{ marginTop: '0' }}>{selectedJob.title}</h2>
+                    <p style={{ color: '#666', fontSize: '1.05rem', fontWeight: '600' }}>{selectedJob.company}</p>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', margin: '1rem 0', padding: '1rem', background: '#f9fafb', borderRadius: '8px' }}>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Job Type</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.jobType}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Location</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.location}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Salary</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.salary}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Posted By</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.postedByName || 'Alumni'}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 style={{ marginBottom: '0.5rem' }}>Job Description</h3>
+                      <p style={{ color: '#555', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{selectedJob.description}</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+                      <button onClick={() => setSelectedJob(null)} style={{ flex: 1, padding: '0.75rem', background: '#e5e7eb', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}>Close</button>
+                      <button onClick={() => { handleDeleteJob(selectedJob._id); setSelectedJob(null); }} style={{ flex: 1, padding: '0.75rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}>Delete Job</button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
