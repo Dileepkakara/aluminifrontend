@@ -6,6 +6,12 @@ import './Profil.css';
 const Profil = () => {
   const [showMenu, setShowMenu] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: 'John Doe',
+    email: 'john@example.com',
+    role: 'Software Engineer',
+    company: 'Google'
+  });
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -14,8 +20,23 @@ const Profil = () => {
   };
 
   const toggleEditForm = () => {
-    setShowEditForm(true);
+    setShowEditForm(!showEditForm);
     setShowMenu(false);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    localStorage.setItem('alumniProfile', JSON.stringify(formData));
+    setShowEditForm(false);
+    alert('Profile updated successfully!');
   };
 
   return (
@@ -24,23 +45,39 @@ const Profil = () => {
 
       {showMenu && (
         <div className="profile-menu">
-          <button onClick={toggleEditForm}>Profile</button>
+          <button onClick={toggleEditForm}>Edit Profile</button>
           <button onClick={handleLogout}>Logout</button>
         </div>
       )}
 
-      {showEditForm && (
-        <div className="profile-edit-form">
-          <h3>Edit Alumni Info</h3>
-          <form>
-            <input type="text" placeholder="Full Name" defaultValue="John Doe" />
-            <input type="email" placeholder="Email" defaultValue="john@example.com" />
-            <input type="text" placeholder="Role" defaultValue="Software Engineer" />
-            <input type="text" placeholder="Company" defaultValue="Google" />
-            <button type="submit">Save Changes</button>
+      <div className={`profile-modal-overlay ${showEditForm ? 'show' : ''}`} onClick={() => setShowEditForm(false)}>
+        <div className="profile-edit-form" onClick={(e) => e.stopPropagation()}>
+          <span className="close-icon" onClick={() => setShowEditForm(false)}>×</span>
+          <h3>Edit Profile</h3>
+          <form onSubmit={handleSave}>
+            <div className="form-group">
+              <label>Full Name</label>
+              <input type="text" name="fullName" value={formData.fullName} onChange={handleInputChange} placeholder="Enter full name" />
+            </div>
+            <div className="form-group">
+              <label>Email</label>
+              <input type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="Enter email" />
+            </div>
+            <div className="form-group">
+              <label>Role/Position</label>
+              <input type="text" name="role" value={formData.role} onChange={handleInputChange} placeholder="Enter role" />
+            </div>
+            <div className="form-group">
+              <label>Company</label>
+              <input type="text" name="company" value={formData.company} onChange={handleInputChange} placeholder="Enter company" />
+            </div>
+            <div className="form-buttons">
+              <button type="submit" className="btn-save">Save Changes</button>
+              <button type="button" className="btn-cancel" onClick={() => setShowEditForm(false)}>Cancel</button>
+            </div>
           </form>
         </div>
-      )}
+      </div>
     </div>
   );
 };

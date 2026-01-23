@@ -6,11 +6,13 @@
   width: 280px;
   background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
   color: white;
-  padding: 1.5rem 0;
+  padding: 0;
   transition: left 0.3s ease;
   z-index: 1000;
   overflow-y: auto;
   box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
 }
 
 .menu-sidebar.open {
@@ -22,38 +24,74 @@
   border: none;
   color: white;
   font-size: 1.5rem;
-  padding: 1rem 1.5rem;
+  padding: 1rem;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  width: 100%;
-  text-align: right;
+  align-self: flex-end;
+  width: auto;
 }
 
 .menu-sidebar .close-btn:hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+.menu-header {
+  padding: 1rem;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.menu-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
 .menu-sidebar ul {
   list-style: none;
   padding: 0;
-  margin: 1rem 0;
+  margin: 0;
+  flex: 1;
 }
 
 .menu-sidebar ul li {
   margin: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .menu-sidebar ul li a {
   color: white;
   text-decoration: none;
-  font-size: 1rem;
-  display: block;
-  padding: 0.95rem 1.5rem;
-  transition: background-color 0.2s ease;
-  border-left: 4px solid transparent;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  transition: background-color 0.2s ease, padding-left 0.2s ease;
 }
 
 .menu-sidebar ul li a:hover {
   background-color: rgba(255, 255, 255, 0.15);
-  border-left-color: #fff;
+  padding-left: 1.75rem;
+}
+
+.menu-icon {
+  font-size: 1.1rem;
+  width: 20px;
+}
+
+/* Overlay when sidebar is open */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: none;
+}
+
+.menu-overlay.show {
+  display: block;
 }
