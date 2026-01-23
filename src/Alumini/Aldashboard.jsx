@@ -31,7 +31,8 @@ const AlDashboard = () => {
 
   const fetchStats = async (id) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/alumni/stats/${id}`);
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      const res = await axios.get(`${backendUrl}/api/alumni/stats/${id}`);
       setStats(res.data);
     } catch (err) {
       console.error("Stats fetch error:", err);
@@ -40,7 +41,8 @@ const AlDashboard = () => {
 
   const fetchRequests = async (id) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/alumni/requests/${id}`);
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      const res = await axios.get(`${backendUrl}/api/alumni/requests/${id}`);
       setStudentRequests(res.data);
     } catch (err) {
       console.error("Requests fetch error:", err);
