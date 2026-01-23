@@ -7,6 +7,7 @@ import axios from 'axios';
 const AlDashboard = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [activeSection, setActiveSection] = useState('dashboard');
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({});
   const [studentRequests, setStudentRequests] = useState([]);
@@ -63,14 +64,14 @@ const AlDashboard = () => {
         </div>
 
         <nav className="sidebar-nav">
-          <li><a className="active" onClick={() => window.scrollTo(0, 0)}><FaHome /> Dashboard</a></li>
-          <li><a onClick={() => navigate('/studentdirectory')}><FaUsers /> Directory</a></li>
-          <li><a onClick={() => navigate('/networkinghub')}><FaNetworkWired /> Networking</a></li>
-          <li><a onClick={() => navigate('/portaljob')}><FaBriefcase /> Jobs</a></li>
-          <li><a onClick={() => navigate('/reunion')}><FaCalendar /> Reunions</a></li>
-          <li><a onClick={() => navigate('/feedback')}><FaComments /> Feedback</a></li>
-          <li><a onClick={() => navigate('/supportpage')}><FaHeadset /> Support</a></li>
-          <li><a onClick={() => navigate('/settings')}><FaCog /> Settings</a></li>
+          <li><a className={activeSection === 'dashboard' ? 'active' : ''} onClick={() => setActiveSection('dashboard')}><FaHome /> Dashboard</a></li>
+          <li><a className={activeSection === 'directory' ? 'active' : ''} onClick={() => setActiveSection('directory')}><FaUsers /> Directory</a></li>
+          <li><a className={activeSection === 'networking' ? 'active' : ''} onClick={() => setActiveSection('networking')}><FaNetworkWired /> Networking</a></li>
+          <li><a className={activeSection === 'jobs' ? 'active' : ''} onClick={() => setActiveSection('jobs')}><FaBriefcase /> Jobs</a></li>
+          <li><a className={activeSection === 'reunions' ? 'active' : ''} onClick={() => setActiveSection('reunions')}><FaCalendar /> Reunions</a></li>
+          <li><a className={activeSection === 'feedback' ? 'active' : ''} onClick={() => setActiveSection('feedback')}><FaComments /> Feedback</a></li>
+          <li><a className={activeSection === 'support' ? 'active' : ''} onClick={() => setActiveSection('support')}><FaHeadset /> Support</a></li>
+          <li><a className={activeSection === 'settings' ? 'active' : ''} onClick={() => setActiveSection('settings')}><FaCog /> Settings</a></li>
         </nav>
 
         <div className="sidebar-footer">
@@ -107,77 +108,233 @@ const AlDashboard = () => {
 
         {/* Content Area */}
         <main className="al-main">
-          {/* Stats Cards */}
-          <div className="alumni-network-card">
-            <div className="stat-card">
-              <div>
-                <h3>Total Alumni</h3>
-                <div className="number">{stats.totalAlumni || 0}</div>
-                <p className="change">↑ 12% from last month</p>
+          {/* Dashboard Section */}
+          {activeSection === 'dashboard' && (
+            <>
+              {/* Stats Cards */}
+              <div className="alumni-network-card">
+                <div className="stat-card">
+                  <div>
+                    <h3>Total Alumni</h3>
+                    <div className="number">{stats.totalAlumni || 0}</div>
+                    <p className="change">↑ 12% from last month</p>
+                  </div>
+                  <div className="stat-icon purple">👥</div>
+                </div>
+                <div className="stat-card">
+                  <div>
+                    <h3>Pending Requests</h3>
+                    <div className="number">{stats.pendingRequests || 0}</div>
+                    <p className="change">↑ 5% new</p>
+                  </div>
+                  <div className="stat-icon pink">📋</div>
+                </div>
+                <div className="stat-card">
+                  <div>
+                    <h3>Jobs Posted</h3>
+                    <div className="number">{stats.jobsPosted || 0}</div>
+                    <p className="change">↑ 8% this week</p>
+                  </div>
+                  <div className="stat-icon blue">💼</div>
+                </div>
+                <div className="stat-card">
+                  <div>
+                    <h3>Groups Created</h3>
+                    <div className="number">{stats.groupcreated || 0}</div>
+                    <p className="change">↑ 3% growth</p>
+                  </div>
+                  <div className="stat-icon green">🎯</div>
+                </div>
               </div>
-              <div className="stat-icon purple">👥</div>
-            </div>
-            <div className="stat-card">
-              <div>
-                <h3>Pending Requests</h3>
-                <div className="number">{stats.pendingRequests || 0}</div>
-                <p className="change">↑ 5% new</p>
-              </div>
-              <div className="stat-icon pink">📋</div>
-            </div>
-            <div className="stat-card">
-              <div>
-                <h3>Jobs Posted</h3>
-                <div className="number">{stats.jobsPosted || 0}</div>
-                <p className="change">↑ 8% this week</p>
-              </div>
-              <div className="stat-icon blue">💼</div>
-            </div>
-            <div className="stat-card">
-              <div>
-                <h3>Groups Created</h3>
-                <div className="number">{stats.groupcreated || 0}</div>
-                <p className="change">↑ 3% growth</p>
-              </div>
-              <div className="stat-icon green">🎯</div>
-            </div>
-          </div>
 
-          {/* Two Column Layout */}
-          <div className="al-main-flex">
-            {/* Recent Alumni */}
-            <section className="welcome-box">
-              <h2>Welcome, {user?.fullName || 'Admin'} 👋</h2>
-              <p><strong>Email:</strong> {user?.email}</p>
-              <p><strong>Company:</strong> {user?.companyName}</p>
-              <p><strong>Role:</strong> {user?.currentRole}</p>
-              <p><strong>Batch:</strong> {user?.batch}</p>
-              <p><strong>College:</strong> {user?.collegeName}</p>
-            </section>
+              {/* Two Column Layout */}
+              <div className="al-main-flex">
+                {/* Recent Alumni */}
+                <section className="welcome-box">
+                  <h2>Welcome, {user?.fullName || 'Admin'} 👋</h2>
+                  <p><strong>Email:</strong> {user?.email}</p>
+                  <p><strong>Company:</strong> {user?.companyName}</p>
+                  <p><strong>Role:</strong> {user?.currentRole}</p>
+                  <p><strong>Batch:</strong> {user?.batch}</p>
+                  <p><strong>College:</strong> {user?.collegeName}</p>
+                </section>
 
-            {/* Recent Student Requests */}
-            <section style={{ background: 'white', borderRadius: '12px', padding: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
-              <h2 style={{ margin: '0 0 1rem 0', fontSize: '1.15rem', fontWeight: '700' }}>Recent Requests</h2>
+                {/* Recent Student Requests */}
+                <section style={{ background: 'white', borderRadius: '12px', padding: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+                  <h2 style={{ margin: '0 0 1rem 0', fontSize: '1.15rem', fontWeight: '700' }}>Recent Requests</h2>
+                  <div className="alumni-list">
+                    {studentRequests.length > 0 ? (
+                      studentRequests.slice(0, 4).map((req, idx) => (
+                        <div key={idx} className="alumni-card">
+                          <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7 0%, #d946ef 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', flexShrink: 0 }}>
+                            {req.studentId?.fullName?.[0] || 'S'}
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '0.95rem' }}>{req.studentId?.fullName}</h3>
+                            <p style={{ margin: '0', fontSize: '0.8rem', color: '#666' }}>{req.studentId?.batch}</p>
+                          </div>
+                          <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.4rem 0.75rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '600' }}>Pending</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p>No student requests</p>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </>
+          )}
+
+          {/* Directory Section */}
+          {activeSection === 'directory' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Alumni Directory</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Browse and search through all registered alumni members.</p>
               <div className="alumni-list">
                 {studentRequests.length > 0 ? (
-                  studentRequests.slice(0, 4).map((req, idx) => (
+                  studentRequests.map((req, idx) => (
                     <div key={idx} className="alumni-card">
-                      <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7 0%, #d946ef 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', flexShrink: 0 }}>
-                        {req.studentId?.fullName?.[0] || 'S'}
+                      <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7 0%, #d946ef 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', flexShrink: 0, fontSize: '1.2rem' }}>
+                        {req.studentId?.fullName?.[0] || 'A'}
                       </div>
                       <div style={{ flex: 1 }}>
-                        <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '0.95rem' }}>{req.studentId?.fullName}</h3>
-                        <p style={{ margin: '0', fontSize: '0.8rem', color: '#666' }}>{req.studentId?.batch}</p>
+                        <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '1rem' }}>{req.studentId?.fullName}</h3>
+                        <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>{req.studentId?.batch}</p>
+                        <p style={{ margin: '0', fontSize: '0.8rem', color: '#999' }}>{req.studentId?.email}</p>
                       </div>
-                      <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.4rem 0.75rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '600' }}>Pending</span>
+                      <button style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>View Profile</button>
                     </div>
                   ))
                 ) : (
-                  <p>No student requests</p>
+                  <p>No alumni found</p>
                 )}
               </div>
             </section>
-          </div>
+          )}
+
+          {/* Networking Section */}
+          {activeSection === 'networking' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Networking Hub</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Connect with alumni and expand your professional network.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                {[1, 2, 3, 4, 5, 6].map((idx) => (
+                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', textAlign: 'center' }}>
+                    <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg, #a855f7 0%, #d946ef 100%)', borderRadius: '50%', margin: '0 auto 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '2rem', fontWeight: 'bold' }}>A</div>
+                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Network Member {idx}</h3>
+                    <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>Professional</p>
+                    <button style={{ marginTop: '1rem', padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', width: '100%' }}>Connect</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Jobs Section */}
+          {activeSection === 'jobs' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Job Portal</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Post and browse job opportunities for alumni.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {[1, 2, 3].map((idx) => (
+                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Senior Developer</h3>
+                      <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>Tech Company - Full Time</p>
+                      <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>Posted 2 days ago</p>
+                    </div>
+                    <button style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>View Job</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Reunions Section */}
+          {activeSection === 'reunions' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Reunions & Events</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Stay updated with upcoming alumni reunions and events.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {[1, 2, 3].map((idx) => (
+                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Batch 2015 Reunion</h3>
+                      <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>📅 March 15, 2026</p>
+                      <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>Grand Hotel, City Center</p>
+                    </div>
+                    <button style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>Register</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Feedback Section */}
+          {activeSection === 'feedback' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Feedback & Suggestions</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Share your feedback to help us improve the platform.</p>
+              <form style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Subject</label>
+                  <input type="text" placeholder="Enter subject" style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Message</label>
+                  <textarea placeholder="Enter your feedback" rows="5" style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem', fontFamily: 'inherit' }}></textarea>
+                </div>
+                <button type="submit" style={{ padding: '0.75rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600' }}>Submit Feedback</button>
+              </form>
+            </section>
+          )}
+
+          {/* Support Section */}
+          {activeSection === 'support' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Support Center</h2>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Get help and answers to common questions.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
+                {[
+                  { title: 'Getting Started', desc: 'Learn how to set up your profile' },
+                  { title: 'Account Help', desc: 'Manage your account settings' },
+                  { title: 'Profile Updates', desc: 'Update your professional information' },
+                  { title: 'Contact Us', desc: 'Reach out to our support team' }
+                ].map((item, idx) => (
+                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', cursor: 'pointer', transition: 'all 0.3s' }}>
+                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem', color: '#1f2937' }}>{item.title}</h3>
+                    <p style={{ margin: '0', fontSize: '0.85rem', color: '#666' }}>{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Settings Section */}
+          {activeSection === 'settings' && (
+            <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Settings</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div style={{ borderBottom: '1px solid #f0f0f0', paddingBottom: '1rem' }}>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.95rem', color: '#1f2937' }}>Notifications</h3>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                    <input type="checkbox" defaultChecked style={{ cursor: 'pointer' }} />
+                    <span>Email Notifications</span>
+                  </label>
+                </div>
+                <div style={{ borderBottom: '1px solid #f0f0f0', paddingBottom: '1rem' }}>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '0.95rem', color: '#1f2937' }}>Privacy</h3>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                    <input type="checkbox" defaultChecked style={{ cursor: 'pointer' }} />
+                    <span>Public Profile</span>
+                  </label>
+                </div>
+                <div>
+                  <button style={{ padding: '0.75rem 1.5rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600' }}>Save Changes</button>
+                </div>
+              </div>
+            </section>
+          )}
         </main>
       </div>
 
