@@ -1,14 +1,15 @@
 .menu-sidebar {
   position: fixed;
   top: 0;
-  left: -250px;
+  left: -280px;
   height: 100%;
-  width: 250px;
+  width: 280px;
   background-color: #004080;
   color: white;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
   transition: left 0.3s ease;
   z-index: 1000;
+  overflow-y: auto;
 }
 
 .menu-sidebar.open {
@@ -20,25 +21,88 @@
   border: none;
   color: white;
   font-size: 1.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
   cursor: pointer;
+  padding: 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+
+.menu-sidebar .close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
 }
 
 .menu-sidebar ul {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .menu-sidebar ul li {
-  margin: 1rem 0;
+  margin: 0.8rem 0;
 }
 
 .menu-sidebar ul li a {
   color: white;
   text-decoration: none;
-  font-size: 1.1rem;
+  font-size: 1rem;
+  display: block;
+  padding: 0.75rem;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
 }
 
 .menu-sidebar ul li a:hover {
-  text-decoration: underline;
+  background-color: rgba(255, 255, 255, 0.2);
+  text-decoration: none;
+}
+
+.menu-sidebar ul li a:active {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Overlay when sidebar is open */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: none;
+}
+
+.menu-overlay.show {
+  display: block;
+}
+
+/* Tablet (768px and up) */
+@media (min-width: 768px) {
+  .menu-sidebar {
+    left: -300px;
+    width: 300px;
+    padding: 2rem 1.5rem;
+  }
+
+  .menu-sidebar ul li {
+    margin: 1rem 0;
+  }
+
+  .menu-sidebar ul li a {
+    font-size: 1.05rem;
+    padding: 0.8rem;
+  }
+}
+
+/* Desktop (1024px and up) - Could make sidebar always visible */
+@media (min-width: 1024px) {
+  .menu-sidebar {
+    position: relative;
+    left: 0;
+    width: 250px;
+    height: auto;
+    background-color: #004080;
+  }
 }
