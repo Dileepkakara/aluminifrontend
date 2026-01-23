@@ -1,14 +1,16 @@
 .menu-sidebar {
   position: fixed;
   top: 0;
-  left: -250px;
+  left: -280px;
   height: 100%;
-  width: 250px;
-  background-color: #004080;
+  width: 280px;
+  background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
   color: white;
-  padding: 2rem 1rem;
+  padding: 1.5rem 0;
   transition: left 0.3s ease;
   z-index: 1000;
+  overflow-y: auto;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.2);
 }
 
 .menu-sidebar.open {
@@ -20,25 +22,38 @@
   border: none;
   color: white;
   font-size: 1.5rem;
-  margin-bottom: 1rem;
+  padding: 1rem 1.5rem;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+  text-align: right;
+}
+
+.menu-sidebar .close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .menu-sidebar ul {
   list-style: none;
   padding: 0;
+  margin: 1rem 0;
 }
 
 .menu-sidebar ul li {
-  margin: 1rem 0;
+  margin: 0;
 }
 
 .menu-sidebar ul li a {
   color: white;
   text-decoration: none;
-  font-size: 1.1rem;
+  font-size: 1rem;
+  display: block;
+  padding: 0.95rem 1.5rem;
+  transition: background-color 0.2s ease;
+  border-left: 4px solid transparent;
 }
 
 .menu-sidebar ul li a:hover {
-  text-decoration: underline;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-left-color: #fff;
 }
