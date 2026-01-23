@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { FaBars, FaUserCircle, FaHome, FaUsers, FaNetworkWired, FaBriefcase, FaCalendar, FaComments, FaHeadset, FaCog, FaSignOutAlt, FaBell } from 'react-icons/fa';
 import './Aldashboard.css'
-import Profil from './Profil';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 const AlDashboard = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({});
   const [studentRequests, setStudentRequests] = useState([]);
@@ -97,7 +97,7 @@ const AlDashboard = () => {
               </div>
               {showProfileDropdown && (
                 <div className="profile-menu">
-                  <button onClick={() => setShowProfileDropdown(false)}>Profile</button>
+                  <button onClick={() => { setShowEditForm(true); setShowProfileDropdown(false); }}>Edit Profile</button>
                   <button onClick={handleLogout}>Logout</button>
                 </div>
               )}
@@ -181,7 +181,40 @@ const AlDashboard = () => {
         </main>
       </div>
 
-      <Profil />
+      {/* Edit Profile Modal */}
+      <div className={`profile-modal-overlay ${showEditForm ? 'show' : ''}`} onClick={() => setShowEditForm(false)}>
+        <div className="profile-edit-form" onClick={(e) => e.stopPropagation()}>
+          <span className="close-icon" onClick={() => setShowEditForm(false)}>×</span>
+          <h3>Edit Profile</h3>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            localStorage.setItem('user', JSON.stringify({ ...user, ...(document.querySelector('.profile-edit-form [name="fullName"]') && { fullName: document.querySelector('.profile-edit-form [name="fullName"]').value }) }));
+            setShowEditForm(false);
+            alert('Profile updated successfully!');
+          }}>
+            <div className="form-group">
+              <label>Full Name</label>
+              <input type="text" name="fullName" defaultValue={user?.fullName || ''} placeholder="Enter full name" />
+            </div>
+            <div className="form-group">
+              <label>Email</label>
+              <input type="email" name="email" defaultValue={user?.email || ''} placeholder="Enter email" />
+            </div>
+            <div className="form-group">
+              <label>Company</label>
+              <input type="text" name="company" defaultValue={user?.companyName || ''} placeholder="Enter company" />
+            </div>
+            <div className="form-group">
+              <label>Role</label>
+              <input type="text" name="role" defaultValue={user?.currentRole || ''} placeholder="Enter role" />
+            </div>
+            <div className="form-buttons">
+              <button type="submit" className="btn-save">Save Changes</button>
+              <button type="button" className="btn-cancel" onClick={() => setShowEditForm(false)}>Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
 };

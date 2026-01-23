@@ -11,7 +11,9 @@ import raviImg from '../assets/ravi.jpg';
 
 const Studentmenu = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
 
   const dummyAlumni = [
@@ -28,7 +30,7 @@ const Studentmenu = () => {
   };
 
   const handleEditProfile = () => {
-    navigate('/editprofil');
+    setShowEditForm(true);
   };
 
   return (
@@ -78,7 +80,7 @@ const Studentmenu = () => {
               </div>
               {showProfileDropdown && (
                 <div className="profile-menu">
-                  <button onClick={handleEditProfile}>Edit Profile</button>
+                  <button onClick={() => { handleEditProfile(); setShowProfileDropdown(false); }}>Edit Profile</button>
                   <button onClick={handleLogout}>Logout</button>
                 </div>
               )}
@@ -180,6 +182,40 @@ const Studentmenu = () => {
             </div>
           </section>
         </main>
+      </div>
+
+      {/* Edit Profile Modal */}
+      <div className={`profile-modal-overlay ${showEditForm ? 'show' : ''}`} onClick={() => setShowEditForm(false)}>
+        <div className="profile-edit-form" onClick={(e) => e.stopPropagation()}>
+          <span className="close-icon" onClick={() => setShowEditForm(false)}>×</span>
+          <h3>Edit Profile</h3>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            alert('Profile updated successfully!');
+            setShowEditForm(false);
+          }}>
+            <div className="form-group">
+              <label>Full Name</label>
+              <input type="text" name="fullName" defaultValue="Student User" placeholder="Enter full name" />
+            </div>
+            <div className="form-group">
+              <label>Email</label>
+              <input type="email" name="email" defaultValue="" placeholder="Enter email" />
+            </div>
+            <div className="form-group">
+              <label>Batch</label>
+              <input type="text" name="batch" defaultValue="" placeholder="Enter batch year" />
+            </div>
+            <div className="form-group">
+              <label>College</label>
+              <input type="text" name="college" defaultValue="" placeholder="Enter college name" />
+            </div>
+            <div className="form-buttons">
+              <button type="submit" className="btn-save">Save Changes</button>
+              <button type="button" className="btn-cancel" onClick={() => setShowEditForm(false)}>Cancel</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
