@@ -12,6 +12,17 @@ const AlDashboard = () => {
   const [stats, setStats] = useState({});
   const [studentRequests, setStudentRequests] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [jobs, setJobs] = useState([]);
+  const [showJobForm, setShowJobForm] = useState(false);
+  const [jobForm, setJobForm] = useState({
+    title: '',
+    company: '',
+    description: '',
+    salary: '',
+    location: '',
+    jobType: 'Full Time'
+  });
+  const [selectedJob, setSelectedJob] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,6 +34,7 @@ const AlDashboard = () => {
       setUser(userData);
       fetchStats(userData.id);
       fetchRequests(userData.id);
+      fetchJobs();
     }
   }, [navigate]);
 
@@ -43,6 +55,66 @@ const AlDashboard = () => {
       setStudentRequests(res.data);
     } catch (err) {
       console.error("Requests fetch error:", err);
+    }
+  };
+
+  const fetchJobs = async () => {
+    try {
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      const res = await axios.get(`${backendUrl}/api/jobs`);
+      setJobs(res.data);
+    } catch (err) {
+      console.error("Jobs fetch error:", err);
+      setJobs([]);
+    }
+  };
+
+  const handleJobFormChange = (e) => {
+    const { name, value } = e.target;
+    setJobForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handlePostJob = async (e) => {
+    e.preventDefault();
+    try {
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      const jobData = {
+        ...jobForm,
+        postedBy: user?.id,
+        postedByName: user?.fullName
+      };
+      const res = await axios.post(`${backendUrl}/api/jobs`, jobData);
+      setJobs([...jobs, res.data]);
+      setJobForm({
+        title: '',
+        company: '',
+        description: '',
+        salary: '',
+        location: '',
+        jobType: 'Full Time'
+      });
+      setShowJobForm(false);
+      alert('Job posted successfully!');
+      fetchJobs();
+    } catch (err) {
+      console.error("Error posting job:", err);
+      alert('Error posting job');
+    }
+  };
+
+  const handleDeleteJob = async (jobId) => {
+    try {
+      const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      await axios.delete(`${backendUrl}/api/jobs/${jobId}`);
+      setJobs(jobs.filter(job => job._id !== jobId));
+      alert('Job deleted successfully!');
+      fetchJobs();
+    } catch (err) {
+      console.error("Error deleting job:", err);
+      alert('Error deleting job');
     }
   };
 
@@ -233,19 +305,74 @@ const AlDashboard = () => {
           {/* Jobs Section */}
           {activeSection === 'jobs' && (
             <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
-              <h2 style={{ marginTop: '0', color: '#1f2937' }}>Job Portal</h2>
-              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Post and browse job opportunities for alumni.</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {[1, 2, 3].map((idx) => (
-                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Senior Developer</h3>
-                      <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>Tech Company - Full Time</p>
-                      <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>Posted 2 days ago</p>
-                    </div>
-                    <button style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>View Job</button>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <div>
+                  <h2 style={{ marginTop: '0', marginBottom: '0.5rem', color: '#1f2937' }}>Job Portal</h2>
+                  <p style={{ color: '#666', margin: '0' }}>Post job opportunities for students and alumni.</p>
+                </div>
+                <button onClick={() => setShowJobForm(!showJobForm)} style={{ padding: '0.75rem 1.5rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600' }}>
+                  {showJobForm ? 'Cancel' : '+ Post Job'}
+                </button>
+              </div>
+
+              {showJobForm && (
+                <form onSubmit={handlePostJob} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Job Title</label>
+                    <input type="text" name="title" value={jobForm.title} onChange={handleJobFormChange} placeholder="e.g., Senior Developer" required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }} />
                   </div>
-                ))}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Company</label>
+                      <input type="text" name="company" value={jobForm.company} onChange={handleJobFormChange} placeholder="Company name" required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Job Type</label>
+                      <select name="jobType" value={jobForm.jobType} onChange={handleJobFormChange} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }}>
+                        <option>Full Time</option>
+                        <option>Part Time</option>
+                        <option>Contract</option>
+                        <option>Internship</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Location</label>
+                      <input type="text" name="location" value={jobForm.location} onChange={handleJobFormChange} placeholder="Job location" required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Salary Range</label>
+                      <input type="text" name="salary" value={jobForm.salary} onChange={handleJobFormChange} placeholder="e.g., 8-12 LPA" required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem' }} />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: '#333' }}>Job Description</label>
+                    <textarea name="description" value={jobForm.description} onChange={handleJobFormChange} placeholder="Enter job description..." required rows="5" style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '6px', fontSize: '0.95rem', fontFamily: 'inherit' }}></textarea>
+                  </div>
+                  <button type="submit" style={{ padding: '0.75rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600' }}>Post Job</button>
+                </form>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {jobs && jobs.length > 0 ? (
+                  jobs.map((job) => (
+                    <div key={job._id || job.id} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div style={{ flex: 1 }}>
+                        <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>{job.title}</h3>
+                        <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>{job.company} - {job.jobType}</p>
+                        <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>📍 {job.location} • {job.salary}</p>
+                        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.85rem', color: '#555', maxWidth: '80%' }}>{job.description}</p>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <button onClick={() => setSelectedJob(job)} style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>View</button>
+                        <button onClick={() => handleDeleteJob(job._id || job.id)} style={{ padding: '0.5rem 1rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Delete</button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p style={{ color: '#999', textAlign: 'center', padding: '2rem' }}>No jobs posted yet</p>
+                )}
               </div>
             </section>
           )}

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaBars, FaUserCircle, FaHome, FaUsers, FaNetworkWired, FaBriefcase, FaCalendar, FaComments, FaHeadset, FaCog, FaSignOutAlt, FaBell } from 'react-icons/fa';
 import './Studentmenu.css';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import jayaramImg from '../assets/jayaram.jpg';
 import sanjayImg from '../assets/sanjay.jpg';
 import pavanImg from '../assets/pavan.jpg';
@@ -15,7 +16,23 @@ const Studentmenu = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [user, setUser] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [selectedJob, setSelectedJob] = useState(null);
   const navigate = useNavigate();
+
+  // Fetch jobs from backend
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  const fetchJobs = async () => {
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/jobs`);
+      setJobs(response.data);
+    } catch (error) {
+      console.log('No jobs available yet');
+    }
+  };
 
   const dummyAlumni = [
     { name: "jayaram", role: "CEO", company: "JC pvt lmt", photo: jayaramImg },
@@ -233,19 +250,63 @@ const Studentmenu = () => {
           {activeSection === 'jobs' && (
             <section style={{ background: 'white', borderRadius: '12px', padding: '2rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
               <h2 style={{ marginTop: '0', color: '#1f2937' }}>Job Portal</h2>
-              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Explore exciting career opportunities posted by alumni and companies.</p>
+              <p style={{ color: '#666', marginBottom: '1.5rem' }}>Explore exciting career opportunities posted by alumni.</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {[1, 2, 3, 4].map((idx) => (
-                  <div key={idx} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Senior Developer Position</h3>
-                      <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>Tech Company - Full Time</p>
-                      <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>Posted 2 days ago • ₹8-12 LPA</p>
+                {jobs && jobs.length > 0 ? (
+                  jobs.map((job) => (
+                    <div key={job._id || job.id} style={{ background: '#f9fafb', border: '1px solid #f0f0f0', borderRadius: '10px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div style={{ flex: 1 }}>
+                        <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>{job.title}</h3>
+                        <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: '#666' }}>{job.company} - {job.jobType}</p>
+                        <p style={{ margin: '0.25rem 0', fontSize: '0.8rem', color: '#999' }}>📍 {job.location} • {job.salary}</p>
+                        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.85rem', color: '#555', maxWidth: '80%' }}>{job.description.substring(0, 100)}...</p>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'column' }}>
+                        <button onClick={() => setSelectedJob(job)} style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>View Details</button>
+                        <button style={{ padding: '0.5rem 1rem', background: '#10b981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85rem' }}>Apply Now</button>
+                      </div>
                     </div>
-                    <button style={{ padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>Apply Now</button>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p style={{ color: '#999', textAlign: 'center', padding: '2rem' }}>No job postings available yet</p>
+                )}
               </div>
+
+              {/* Job Details Modal */}
+              {selectedJob && (
+                <div style={{ position: 'fixed', top: '0', left: '0', right: '0', bottom: '0', background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: '1000' }} onClick={() => setSelectedJob(null)}>
+                  <div style={{ background: 'white', borderRadius: '12px', padding: '2rem', maxWidth: '500px', width: '90%', maxHeight: '80vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+                    <h2 style={{ marginTop: '0' }}>{selectedJob.title}</h2>
+                    <p style={{ color: '#666', fontSize: '1.05rem', fontWeight: '600' }}>{selectedJob.company}</p>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', margin: '1rem 0', padding: '1rem', background: '#f9fafb', borderRadius: '8px' }}>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Job Type</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.jobType}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Location</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.location}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Salary</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.salary}</p>
+                      </div>
+                      <div>
+                        <p style={{ fontSize: '0.85rem', color: '#999', margin: '0 0 0.25rem 0' }}>Posted By</p>
+                        <p style={{ margin: '0', fontWeight: '600' }}>{selectedJob.postedByName || 'Alumni'}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 style={{ marginBottom: '0.5rem' }}>Job Description</h3>
+                      <p style={{ color: '#555', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{selectedJob.description}</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+                      <button onClick={() => setSelectedJob(null)} style={{ flex: 1, padding: '0.75rem', background: '#e5e7eb', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}>Close</button>
+                      <button style={{ flex: 1, padding: '0.75rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}>Apply for this Job</button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
