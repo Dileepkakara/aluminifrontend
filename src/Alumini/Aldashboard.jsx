@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { FaBars, FaUserCircle } from 'react-icons/fa';
+import { FaBars, FaUserCircle, FaHome, FaUsers, FaNetworkWired, FaBriefcase, FaCalendar, FaComments, FaHeadset, FaCog, FaSignOutAlt, FaBell } from 'react-icons/fa';
 import './Aldashboard.css'
 import Profil from './Profil';
-import Menu from './Menu';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import TopNavbar from './Menubar/TopNavbar';
 
 const AlDashboard = () => {
-  const [showMenu, setShowMenu] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({});
   const [studentRequests, setStudentRequests] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,8 +20,6 @@ const AlDashboard = () => {
       navigate('/aluminilogin');
     } else {
       setUser(userData);
-
-      // 🟡 Fetch dashboard data
       fetchStats(userData.id);
       fetchRequests(userData.id);
     }
@@ -56,56 +52,136 @@ const AlDashboard = () => {
 
   return (
     <div className="al-dashboard">
-      
-
-      {/* Top Navbar */}
-      <TopNavbar></TopNavbar>
-
-      {/* Dashboard Content */}
-      <main className="al-main">
-        <div className="al-main-flex">
-          {/* Left Section: Welcome + Profile */}
-          <div className="welcome-box">
-            {user && (
-              <>
-                <h2>Welcome, {user.fullName} 👋</h2>
-                <p><strong>Email:</strong> {user.email}</p>
-                <p><strong>Company:</strong> {user.companyName}</p>
-                <p><strong>Role:</strong> {user.currentRole}</p>
-                <p><strong>Batch:</strong> {user.batch}</p>
-                <p><strong>College:</strong> {user.collegeName}</p>
-              </>
-            )}
-          </div>
-
-          {/* Right Section: Network Card */}
-          <div className="alumni-network-card">
-            <h3>Alumni Network</h3>
-            <p><strong>Followers:</strong> {stats.followers || 0}</p>
-            <p><strong>Pending Requests:</strong> {stats.pendingRequests || 0}</p>
-            <p><strong>Jobs Posted:</strong> {stats.jobsPosted || 0}</p>
-            <p><strong>Groups Joined:</strong> {stats.groupcreated || 0}</p> {/* We'll do this later */}
+      {/* Sidebar */}
+      <aside className={`dashboard-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="sidebar-header">
+          <div className="sidebar-logo-icon">A</div>
+          <div className="sidebar-logo-text">
+            <h2>AlumniHub</h2>
+            <p>Admin Portal</p>
           </div>
         </div>
 
-        {/* Student Requests */}
-        <h2 style={{ marginTop: '2rem' }}>Student Requests</h2>
-        <div className="alumni-grid">
-          {studentRequests.length > 0 ? (
-            studentRequests.map((req, idx) => (
-              <div key={idx} className="student-card">
-                <h3>{req.studentId.fullName}</h3>
-                <p><strong>Email:</strong> {req.studentId.email}</p>
-                <p><strong>Batch:</strong> {req.studentId.batch}</p>
-                <button>View Profile</button>
-                <button>Accept</button>
+        <nav className="sidebar-nav">
+          <li><a href="#dashboard" className="active"><FaHome /> Dashboard</a></li>
+          <li><a href="#directory"><FaUsers /> Directory</a></li>
+          <li><a href="#networking"><FaNetworkWired /> Networking</a></li>
+          <li><a href="#jobs"><FaBriefcase /> Jobs</a></li>
+          <li><a href="#reunions"><FaCalendar /> Reunions</a></li>
+          <li><a href="#feedback"><FaComments /> Feedback</a></li>
+          <li><a href="#support"><FaHeadset /> Support</a></li>
+          <li><a href="#settings"><FaCog /> Settings</a></li>
+        </nav>
+
+        <div className="sidebar-footer">
+          <button onClick={handleLogout}><FaSignOutAlt /> Logout</button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="dashboard-main">
+        {/* Top Navbar */}
+        <nav className="al-navbar">
+          <h1 className="nav-title">Dashboard</h1>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            <div className="nav-icon">
+              <FaBell />
+            </div>
+            <div className="profile-wrapper">
+              <div 
+                className="profile-avatar" 
+                style={{ cursor: 'pointer', width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '700' }}
+                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+              >
+                {user?.fullName?.[0] || 'A'}
               </div>
-            ))
-          ) : (
-            <p>No student requests at the moment.</p>
-          )}
-        </div>
-      </main>
+              {showProfileDropdown && (
+                <div className="profile-menu">
+                  <button onClick={() => setShowProfileDropdown(false)}>Profile</button>
+                  <button onClick={handleLogout}>Logout</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </nav>
+
+        {/* Content Area */}
+        <main className="al-main">
+          {/* Stats Cards */}
+          <div className="alumni-network-card">
+            <div className="stat-card">
+              <div>
+                <h3>Total Alumni</h3>
+                <div className="number">{stats.totalAlumni || 0}</div>
+                <p className="change">↑ 12% from last month</p>
+              </div>
+              <div className="stat-icon purple">👥</div>
+            </div>
+            <div className="stat-card">
+              <div>
+                <h3>Pending Requests</h3>
+                <div className="number">{stats.pendingRequests || 0}</div>
+                <p className="change">↑ 5% new</p>
+              </div>
+              <div className="stat-icon pink">📋</div>
+            </div>
+            <div className="stat-card">
+              <div>
+                <h3>Jobs Posted</h3>
+                <div className="number">{stats.jobsPosted || 0}</div>
+                <p className="change">↑ 8% this week</p>
+              </div>
+              <div className="stat-icon blue">💼</div>
+            </div>
+            <div className="stat-card">
+              <div>
+                <h3>Groups Created</h3>
+                <div className="number">{stats.groupcreated || 0}</div>
+                <p className="change">↑ 3% growth</p>
+              </div>
+              <div className="stat-icon green">🎯</div>
+            </div>
+          </div>
+
+          {/* Two Column Layout */}
+          <div className="al-main-flex">
+            {/* Recent Alumni */}
+            <section className="welcome-box">
+              <h2>Welcome, {user?.fullName || 'Admin'} 👋</h2>
+              <p><strong>Email:</strong> {user?.email}</p>
+              <p><strong>Company:</strong> {user?.companyName}</p>
+              <p><strong>Role:</strong> {user?.currentRole}</p>
+              <p><strong>Batch:</strong> {user?.batch}</p>
+              <p><strong>College:</strong> {user?.collegeName}</p>
+            </section>
+
+            {/* Recent Student Requests */}
+            <section style={{ background: 'white', borderRadius: '12px', padding: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+              <h2 style={{ margin: '0 0 1rem 0', fontSize: '1.15rem', fontWeight: '700' }}>Recent Requests</h2>
+              <div className="alumni-list">
+                {studentRequests.length > 0 ? (
+                  studentRequests.slice(0, 4).map((req, idx) => (
+                    <div key={idx} className="alumni-card">
+                      <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7 0%, #d946ef 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', flexShrink: 0 }}>
+                        {req.studentId?.fullName?.[0] || 'S'}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '0.95rem' }}>{req.studentId?.fullName}</h3>
+                        <p style={{ margin: '0', fontSize: '0.8rem', color: '#666' }}>{req.studentId?.batch}</p>
+                      </div>
+                      <span style={{ background: '#d1fae5', color: '#065f46', padding: '0.4rem 0.75rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '600' }}>Pending</span>
+                    </div>
+                  ))
+                ) : (
+                  <p>No student requests</p>
+                )}
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <Profil />
     </div>
   );
 };
