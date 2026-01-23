@@ -1,73 +1,153 @@
 import React, { useState } from 'react';
-import { FaBars, FaUserCircle } from 'react-icons/fa';
-import './Studentmenu.css';
-import Smenubar from './Smenubar';
+import { FaHome, FaUsers, FaNetworkWired, FaBriefcase, FaCalendarAlt, FaComments, FaCog, FaSignOutAlt, FaBell } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import jayaramImg from '../assets/jayaram.jpg';
-import sanjayImg from '../assets/sanjay.jpg';
-import pavanImg from '../assets/pavan.jpg';
-import rameshImg from '../assets/ramesh.jpg';
-import giriImg from '../assets/giri.jpg';
-import raviImg from '../assets/ravi.jpg';
+import Profil from '../Alumini/Profil';
+import './Studentmenu.css';
 
 const Studentmenu = () => {
-  const [showMenu, setShowMenu] = useState(false);
-  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [activeMenu, setActiveMenu] = useState('dashboard');
   const navigate = useNavigate();
 
-  const dummyAlumni = [
-  { name: "jayaram", role: "CEO", company: "JC pvt lmt", photo: jayaramImg },
-  { name: "sanjay", role: "Junior Chapri", company: "Bhoran", photo: sanjayImg },
-  { name: "Pavan", role: "govt_job", company: "chepurukatta", photo: pavanImg },
-  { name: "Ramesh", role: "manager", company: "JC pvt lmt", photo: rameshImg },
-  { name: "giri", role: "senior chapri", company: "bhoran", photo: giriImg },
-  { name: "Ravi", role: "senior bomb maker", company: "auto bomb", photo: raviImg },
-];
-
   const handleLogout = () => {
-    navigate('/studentlogin'); 
+    navigate('/studentlogin');
   };
 
-  const handleEditProfile = () => {
-    navigate('/editprofil'); // Navigate to Edit Profile page
-  };
+  const menuItems = [
+    { id: 'dashboard', icon: <FaHome />, label: 'Dashboard', href: '#' },
+    { id: 'directory', icon: <FaUsers />, label: 'Alumni Directory', href: '#' },
+    { id: 'networking', icon: <FaNetworkWired />, label: 'Networking Hub', href: '#' },
+    { id: 'jobs', icon: <FaBriefcase />, label: 'Job Portal', href: '#' },
+    { id: 'reunion', icon: <FaCalendarAlt />, label: 'Reunions', href: '#' },
+    { id: 'feedback', icon: <FaComments />, label: 'Feedback', href: '#' },
+    { id: 'settings', icon: <FaCog />, label: 'Settings', href: '#' },
+  ];
+
+  const stats = [
+    { title: 'Total Connections', number: '342', change: '+18%', icon: '👥', iconClass: 'purple' },
+    { title: 'Profile Views', number: '1,248', change: '+24%', icon: '👁️', iconClass: 'pink' },
+    { title: 'Job Opportunities', number: '28', change: '+12%', icon: '💼', iconClass: 'blue' },
+    { title: 'Network Messages', number: '156', change: '+32%', icon: '💬', iconClass: 'green' },
+  ];
+
+  const recommendedAlumni = [
+    { name: 'John Doe', role: 'Senior Developer', company: 'Google', batch: '2018' },
+    { name: 'Sarah Smith', role: 'Product Manager', company: 'Facebook', batch: '2017' },
+    { name: 'Mike Johnson', role: 'UX Designer', company: 'Apple', batch: '2019' },
+    { name: 'Emily Brown', role: 'Data Analyst', company: 'Amazon', batch: '2018' },
+  ];
+
+  const opportunities = [
+    { title: 'Software Engineer', company: 'Google', location: 'San Francisco', salary: '$120-150K' },
+    { title: 'Product Manager', company: 'Microsoft', location: 'Seattle', salary: '$130-160K' },
+    { title: 'Data Scientist', company: 'Amazon', location: 'New York', salary: '$110-140K' },
+    { title: 'UX Designer', company: 'Apple', location: 'Cupertino', salary: '$100-130K' },
+  ];
 
   return (
-    <div className="student-dashboard">
-      <Smenubar isOpen={showMenu} onClose={() => setShowMenu(false)} />
-
-      {/* Navbar */}
-      <header className="student-navbar">
-        <FaBars className="nav-icon" onClick={() => setShowMenu(true)} />
-        <div className="nav-title">Student Dashboard</div>
-        <div className="profile-dropdown">
-          <FaUserCircle
-            className="nav-icon"
-            onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-          />
-          {showProfileDropdown && (
-            <div className="dropdown-menu">
-              <button onClick={handleEditProfile}>Edit Profile</button>
-              <button onClick={handleLogout}>Logout</button>
-            </div>
-          )}
+    <div className="al-dashboard">
+      {/* SIDEBAR */}
+      <div className="dashboard-sidebar">
+        <div className="sidebar-logo">
+          <span>🎓</span>
+          <div>
+            <div>StudentHub</div>
+            <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>Portal</div>
+          </div>
         </div>
-      </header>
 
-      {/* Alumni List */}
-      <main className="student-main">
-        <h2>All Registered Alumni</h2>
-        <div className="alumni-list">
-          {dummyAlumni.map((alum, idx) => (
-            <div className="alumni-card" key={idx}>
-              <img src={alum.photo} alt={alum.name} />
-              <h3>{alum.name}</h3>
-              <p><strong>Role:</strong> {alum.role}</p>
-              <p><strong>Company:</strong> {alum.company}</p>
-            </div>
+        <ul className="sidebar-nav">
+          {menuItems.map(item => (
+            <li key={item.id}>
+              <a 
+                href={item.href}
+                className={activeMenu === item.id ? 'active' : ''}
+                onClick={() => setActiveMenu(item.id)}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </a>
+            </li>
           ))}
+        </ul>
+
+        <div className="sidebar-footer">
+          <button onClick={handleLogout}>
+            <FaSignOutAlt style={{ marginRight: '0.5rem' }} />
+            Logout
+          </button>
         </div>
-      </main>
+      </div>
+
+      {/* MAIN CONTENT */}
+      <div className="dashboard-main">
+        {/* NAVBAR */}
+        <div className="dashboard-navbar">
+          <div className="navbar-left">
+            <h1>Dashboard</h1>
+          </div>
+          <div className="navbar-right">
+            <div className="navbar-bell">
+              <FaBell />
+            </div>
+            <Profil />
+          </div>
+        </div>
+
+        {/* CONTENT */}
+        <div className="dashboard-content">
+          {/* STATS */}
+          <div className="stats-grid">
+            {stats.map((stat, idx) => (
+              <div key={idx} className="stat-card">
+                <div className="stat-content">
+                  <h3>{stat.title}</h3>
+                  <p className="number">{stat.number}</p>
+                  <p className="change">📈 {stat.change}</p>
+                </div>
+                <div className={`stat-icon ${stat.iconClass}`}>
+                  {stat.icon}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* SECTIONS */}
+          <div className="dashboard-sections">
+            {/* RECOMMENDED ALUMNI */}
+            <div className="section">
+              <h2>Recommended Alumni</h2>
+              {recommendedAlumni.map((alumni, idx) => (
+                <div key={idx} className="alumni-item">
+                  <div className="alumni-avatar">
+                    {alumni.name.split(' ')[0][0]}
+                  </div>
+                  <div className="alumni-info">
+                    <p className="alumni-name">{alumni.name}</p>
+                    <p className="alumni-role">{alumni.role} at {alumni.company}</p>
+                    <p className="alumni-batch">Batch {alumni.batch}</p>
+                  </div>
+                  <span className="alumni-status" style={{background: '#dbeafe', color: '#1e40af'}}>Connect</span>
+                </div>
+              ))}
+            </div>
+
+            {/* JOB OPPORTUNITIES */}
+            <div className="section">
+              <h2>Job Opportunities</h2>
+              {opportunities.map((job, idx) => (
+                <div key={idx} className="activity-item">
+                  <div className="activity-icon">💼</div>
+                  <div className="activity-content">
+                    <p className="activity-title">{job.title}</p>
+                    <p className="activity-desc">{job.company} • {job.location}</p>
+                    <p className="activity-time">{job.salary}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
